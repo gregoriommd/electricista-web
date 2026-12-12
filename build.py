@@ -266,7 +266,7 @@ def footer():
       <p><a href="tel:{tel_intl}">{tel}</a> · {horario}</p>
       <p class="footer-links">Zonas: {zonas}</p>
       <p class="footer-links">Servicios: {servs}</p>
-      <p class="footer-links"><a href="{maps}" target="_blank" rel="noopener">Ver perfil y opiniones en Google</a></p>
+      <p class="footer-links"><a href="/montoya-electricista.vcf" download>Guardar contacto</a> · <a href="{maps}" target="_blank" rel="noopener">Ver perfil y opiniones en Google</a></p>
     </div>
   </footer>
   <div class="mobile-cta">{btn}</div>
@@ -391,6 +391,7 @@ def bloque_contacto(barrio=""):
           <div class="hero-actions center">
             {btn}
             <a class="btn btn-outline" href="tel:{tel_intl}">Llamar al {tel}</a>
+            <a class="btn btn-outline" href="/montoya-electricista.vcf" download>Guardar contacto</a>
           </div>
         </div>
       </div>
@@ -426,6 +427,7 @@ def pagina_inicio():
           <div class="hero-actions">
             {btn}
             <a class="btn btn-outline" href="tel:{tel_intl}">Llamar al {tel}</a>
+            <a class="btn btn-outline" href="/montoya-electricista.vcf" download>Guardar contacto</a>
           </div>
           <div class="trust"><span>5,0 en Google</span><span>Presupuesto claro</span><span>Atención puntual</span><span>Urgencias fuera de horario</span></div>
         </div>
