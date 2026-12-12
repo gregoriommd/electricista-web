@@ -1,0 +1,546 @@
+# -*- coding: utf-8 -*-
+"""Genera todas las páginas de la web de Montoya Electricista.
+
+Uso:  python build.py
+Edita los datos de abajo (NEGOCIO, ZONAS, SERVICIOS, RESENAS) y volvé a correrlo.
+Los archivos generados (index.html, carpetas de zonas y servicios, sitemap.xml)
+se suben a GitHub tal cual; Cloudflare los publica.
+"""
+import json
+import os
+from datetime import date
+from html import escape
+from urllib.parse import quote
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+
+# ---------------------------------------------------------------- datos
+NEGOCIO = {
+    "nombre": "Montoya Electricista",
+    "dominio": "https://montoyaelectricista.com",
+    "telefono_visible": "011 5765-5821",
+    "telefono_intl": "+541157655821",
+    "whatsapp": "5491157655821",
+    "logo": "/logo-montoya-electricista.png",
+    "maps": "https://maps.google.com/?cid=2468656867047897251",
+    "linkedin": None,  # pegá acá la URL de tu LinkedIn si querés vincularla
+    "horario_texto": "Lunes a viernes de 9 a 18 h · Sábados de 10 a 14 h · Urgencias fuera de horario",
+    "horarios": [
+        (["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "09:00", "18:00"),
+        (["Saturday"], "10:00", "14:00"),
+    ],
+}
+
+# Orden = orden en que aparecen en la web.
+ZONAS = [
+    {
+        "slug": "electricista-san-miguel",
+        "nombre": "San Miguel",
+        "intro": "Trabajo todos los días en San Miguel: casas, departamentos y comercios del centro y de los barrios del partido. Al estar en la zona, puedo coordinar visitas rápidas y urgencias fuera de horario.",
+        "cerca": "Muñiz, Bella Vista y Santa María",
+        "detalle": "En San Miguel muchas casas tienen instalaciones con años encima: tableros sin disyuntor, térmicas que saltan o cableado que ya no soporta los equipos actuales. Reviso la instalación, te explico qué conviene hacer y te paso el presupuesto antes de empezar.",
+    },
+    {
+        "slug": "electricista-bella-vista",
+        "nombre": "Bella Vista",
+        "intro": "Atiendo casas, quintas y comercios en Bella Vista con servicio a domicilio. Instalación, reparación y revisión completa de la instalación eléctrica.",
+        "cerca": "San Miguel, Muñiz y Santa María",
+        "detalle": "En casas grandes y quintas de Bella Vista son comunes los problemas en pilares, iluminación exterior y circuitos de bombas o portones. Si el problema es del lado de Edenor, te ayudo a identificarlo y a hacer el seguimiento del reclamo.",
+    },
+    {
+        "slug": "electricista-muniz",
+        "nombre": "Muñiz",
+        "intro": "Electricista a domicilio en Muñiz para reparaciones, instalaciones nuevas y urgencias. Respondo por WhatsApp y coordino la visita según tu horario.",
+        "cerca": "San Miguel, Bella Vista y Santa María",
+        "detalle": "Hago desde el cambio de un tomacorriente hasta la renovación del tablero completo. Siempre trabajo con materiales normalizados y dejo la instalación prolija y explicada.",
+    },
+    {
+        "slug": "electricista-san-isidro",
+        "nombre": "San Isidro",
+        "intro": "Servicio de electricista a domicilio en San Isidro y alrededores: tableros, cableado, iluminación y detección de fallas.",
+        "cerca": "Martínez, Acassuso, Beccar, Boulogne y Villa Adelina",
+        "detalle": "Para trabajos en San Isidro coordino la visita con anticipación. Si me mandás una foto del tablero o del problema por WhatsApp, te paso un valor aproximado antes de ir.",
+    },
+    {
+        "slug": "electricista-san-fernando",
+        "nombre": "San Fernando",
+        "intro": "Electricista para casas y comercios en San Fernando. Instalaciones nuevas, reparaciones y revisión de seguridad eléctrica.",
+        "cerca": "Victoria y Virreyes",
+        "detalle": "Reviso la instalación con un protocolo de chequeo y dejo por escrito lo que encuentro, así sabés el estado real de tu instalación y qué conviene priorizar.",
+    },
+    {
+        "slug": "electricista-nordelta",
+        "nombre": "Nordelta",
+        "intro": "Electricista a domicilio en Nordelta para casas y departamentos: tableros, iluminación interior y exterior, tomas y detección de fallas.",
+        "cerca": "Tigre y alrededores",
+        "detalle": "Trabajo con turno coordinado y cumplo los horarios de ingreso de cada barrio. Antes de ir te pido fotos para llevar los materiales correctos y resolver en una sola visita.",
+    },
+]
+
+SERVICIOS = [
+    {
+        "slug": "tableros-electricos",
+        "titulo": "Tableros eléctricos, térmicas y disyuntores",
+        "corto": "Tableros eléctricos",
+        "icono": "▦",
+        "resumen": "Instalación, cambio y revisión de tableros, térmicas y disyuntores.",
+        "h1": "Tableros eléctricos, térmicas y disyuntores",
+        "intro": "El tablero es el corazón de la instalación: protege a las personas y a los equipos. Si las térmicas saltan seguido, el disyuntor no corta o tu tablero es viejo, conviene revisarlo.",
+        "puntos": [
+            "Cambio de tableros viejos por tableros normalizados.",
+            "Instalación de disyuntor diferencial para proteger a las personas.",
+            "Reemplazo y redimensionamiento de térmicas.",
+            "Separación de circuitos (iluminación, tomas, aire acondicionado).",
+            "Identificación y rotulado de cada circuito.",
+        ],
+        "senales": "Térmicas que saltan seguido, olor a quemado, tablero caliente, disyuntor que no corta al apretar el botón de prueba o que directamente no existe.",
+    },
+    {
+        "slug": "urgencias-electricas",
+        "titulo": "Urgencias eléctricas fuera de horario",
+        "corto": "Urgencias eléctricas",
+        "icono": "ϟ",
+        "resumen": "Cortes, cortocircuitos y fallas que no pueden esperar.",
+        "h1": "Urgencias eléctricas",
+        "intro": "Si te quedaste sin luz en parte de la casa, salta el disyuntor y no vuelve o hay olor a quemado, escribime. Atiendo urgencias fuera del horario habitual según disponibilidad.",
+        "puntos": [
+            "Cortes parciales o totales dentro de la casa o comercio.",
+            "Cortocircuitos y disyuntor que no se puede levantar.",
+            "Tomas o llaves quemadas, chispas u olor a quemado.",
+            "Diagnóstico de si el problema es interno o del lado de Edenor.",
+            "Seguimiento del reclamo a Edenor cuando la falla es del pilar o la acometida.",
+        ],
+        "senales": "Mientras tanto: bajá la térmica general si hay olor a quemado o chispas, no toques cables ni partes energizadas y mandame una foto del tablero por WhatsApp.",
+    },
+    {
+        "slug": "revision-electrica",
+        "titulo": "Revisión eléctrica completa con protocolo",
+        "corto": "Revisión eléctrica",
+        "icono": "✓",
+        "resumen": "Chequeo completo de la instalación con informe por escrito.",
+        "h1": "Revisión eléctrica completa",
+        "intro": "Llego con un protocolo de chequeo y reviso toda la instalación punto por punto. Lo que encuentro queda asentado por escrito, para que sepas qué está bien, qué conviene arreglar y en qué orden.",
+        "puntos": [
+            "Estado del tablero, térmicas y disyuntor.",
+            "Tomas, llaves y puntos de iluminación.",
+            "Calentamiento de cables y conexiones flojas.",
+            "Circuitos sobrecargados (aires, hornos, termotanques eléctricos).",
+            "Informe escrito con prioridades y presupuesto.",
+        ],
+        "senales": "Ideal antes de mudarte, al comprar o alquilar una propiedad, antes del verano (aires acondicionados) o si la instalación tiene muchos años.",
+    },
+]
+
+# Servicios del listado general (sin página propia, salvo los que tienen slug arriba).
+SERVICIOS_GRILLA = [
+    ("▦", "Tableros eléctricos", "Instalación y revisión de tableros, térmicas y disyuntores.", "/tableros-electricos/"),
+    ("⌁", "Cableado e instalaciones", "Revisión, reparación y tendido de cableado eléctrico.", None),
+    ("◉", "Tomacorrientes e interruptores", "Colocación, reemplazo y reparación de tomas y llaves.", None),
+    ("✧", "Iluminación", "Instalación y reparación de iluminación interior y exterior.", None),
+    ("ϟ", "Urgencias y detección de fallas", "Diagnóstico de cortocircuitos, cortes y problemas eléctricos.", "/urgencias-electricas/"),
+    ("✓", "Revisión y mantenimiento", "Chequeo completo de la instalación con informe por escrito.", "/revision-electrica/"),
+]
+
+# Reseñas reales de Google (texto y nombre como figuran en el perfil).
+RESENAS = [
+    ("Jose Ignacio Maciel", "Excelente servicio. Muy atento y educado. En cuanto lo llame vino a solucionar el problema. Tema precio está más que accesible. Lo recomiendo"),
+    ("Javier Medina", "Excelente atención y asesoramiento, transparencia y honestidad en las cotizaciones y los trabajos. Súper puntual con los tiempos. Muy satisfecho con el servicio. Recomendable!!!"),
+]
+
+# ---------------------------------------------------------------- helpers
+N = NEGOCIO
+
+
+def wa(texto):
+    return "https://wa.me/%s?text=%s" % (N["whatsapp"], quote(texto, safe=""))
+
+
+def wa_btn(texto, label, cls="btn"):
+    return '<a class="%s" href="%s" target="_blank" rel="noopener">%s</a>' % (cls, escape(wa(texto)), label)
+
+
+def schema_negocio(url):
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Electrician",
+        "@id": N["dominio"] + "/#negocio",
+        "name": N["nombre"],
+        "url": N["dominio"] + "/",
+        "telephone": N["telefono_intl"],
+        "image": N["dominio"] + N["logo"],
+        "logo": N["dominio"] + N["logo"],
+        "description": "Electricista a domicilio en Zona Norte del Gran Buenos Aires. Instalación y reparación de tableros, térmicas, disyuntores, cableado, tomas e iluminación. Urgencias fuera de horario.",
+        "areaServed": [{"@type": "City", "name": z["nombre"]} for z in ZONAS],
+        "address": {"@type": "PostalAddress", "addressLocality": "San Miguel", "addressRegion": "Buenos Aires", "addressCountry": "AR"},
+        "openingHoursSpecification": [
+            {"@type": "OpeningHoursSpecification", "dayOfWeek": d, "opens": a, "closes": c} for d, a, c in N["horarios"]
+        ],
+        "sameAs": [u for u in (N["maps"], N["linkedin"]) if u],
+        "contactPoint": {"@type": "ContactPoint", "telephone": N["telefono_intl"], "contactType": "customer service", "areaServed": "AR", "availableLanguage": "es"},
+    }
+    return '<script type="application/ld+json">%s</script>' % json.dumps(data, ensure_ascii=False)
+
+
+def schema_migas(items):
+    data = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": N["dominio"] + u} for i, (n, u) in enumerate(items)
+        ],
+    }
+    return '<script type="application/ld+json">%s</script>' % json.dumps(data, ensure_ascii=False)
+
+
+def head(title, desc, path, extra_schema=""):
+    url = N["dominio"] + path
+    return """<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141414">
+  <title>{title}</title>
+  <meta name="description" content="{desc}">
+  <link rel="canonical" href="{url}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:site_name" content="{nombre}">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{desc}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{logo_abs}">
+  <link rel="icon" type="image/png" href="{logo}">
+  <link rel="stylesheet" href="/styles.css">
+  {schema}
+  {extra}
+</head>
+<body>""".format(
+        title=escape(title), desc=escape(desc), url=url, nombre=N["nombre"],
+        logo=N["logo"], logo_abs=N["dominio"] + N["logo"], schema=schema_negocio(url), extra=extra_schema,
+    )
+
+
+def header(home):
+    pre = "" if home else "/"
+    return """
+  <div class="topbar"><div class="wrap topbar-inner">Electricista a domicilio en San Miguel y Zona Norte · Presupuestos por WhatsApp</div></div>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="/" aria-label="{nombre}, ir al inicio">
+        <img class="brand-logo" src="{logo}" alt="" width="52" height="52">
+        <span>{nombre}<small>INSTALACIÓN · REPARACIÓN · MANTENIMIENTO</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="{pre}#servicios">Servicios</a><a href="{pre}#presupuesto">Presupuestos</a><a href="{pre}#zonas">Zonas</a><a href="{pre}#opiniones">Opiniones</a><a href="{pre}#contacto">Contacto</a>
+      </nav>
+      {btn}
+    </div>
+  </header>
+""".format(nombre=N["nombre"], logo=N["logo"], pre=pre, btn=wa_btn("Hola, necesito un presupuesto. Mi barrio es: ", "WhatsApp ↗"))
+
+
+def footer():
+    zonas = " · ".join('<a href="/%s/">%s</a>' % (z["slug"], z["nombre"]) for z in ZONAS)
+    servs = " · ".join('<a href="/%s/">%s</a>' % (s["slug"], s["corto"]) for s in SERVICIOS)
+    return """
+  <footer>
+    <div class="wrap">
+      <p><strong>{nombre}</strong> · Electricista a domicilio en Zona Norte</p>
+      <p><a href="tel:{tel_intl}">{tel}</a> · {horario}</p>
+      <p class="footer-links">Zonas: {zonas}</p>
+      <p class="footer-links">Servicios: {servs}</p>
+      <p class="footer-links"><a href="{maps}" target="_blank" rel="noopener">Ver perfil y opiniones en Google</a></p>
+    </div>
+  </footer>
+  <div class="mobile-cta">{btn}</div>
+</body>
+</html>
+""".format(nombre=N["nombre"], tel_intl=N["telefono_intl"], tel=N["telefono_visible"], horario=N["horario_texto"],
+           zonas=zonas, servs=servs, maps=N["maps"], btn=wa_btn("Hola, necesito un presupuesto. Mi barrio es: ", "Consultar por WhatsApp"))
+
+
+def migas_html(items):
+    partes = []
+    for i, (n, u) in enumerate(items):
+        if i == len(items) - 1:
+            partes.append('<span aria-current="page">%s</span>' % escape(n))
+        else:
+            partes.append('<a href="%s">%s</a>' % (u, escape(n)))
+    return '<nav class="breadcrumb wrap" aria-label="Ubicación">%s</nav>' % " › ".join(partes)
+
+
+def bloque_servicios(head_txt="Servicios eléctricos", sub="Soluciones para instalaciones, mantenimiento y detección de fallas."):
+    cards = []
+    for icono, t, d, link in SERVICIOS_GRILLA:
+        titulo = '<a href="%s">%s</a>' % (link, t) if link else t
+        cards.append('<article class="service"><div class="service-icon">%s</div><h3>%s</h3><p>%s</p></article>' % (icono, titulo, d))
+    return """
+    <section id="servicios">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Qué hago</span>
+          <h2>{h}</h2>
+          <p>{s}</p>
+        </div>
+        <div class="services">
+          {cards}
+        </div>
+      </div>
+    </section>
+""".format(h=head_txt, s=sub, cards="\n          ".join(cards))
+
+
+def bloque_presupuesto():
+    return """
+    <section class="how" id="presupuesto">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Simple y directo</span>
+          <h2>¿Cómo pedir un presupuesto?</h2>
+          <p>Con algunos datos podemos empezar a evaluar tu consulta.</p>
+        </div>
+        <div class="how-grid">
+          <article class="step"><span class="step-num">PASO 01</span><h3>Escribime</h3><p>Mandame un WhatsApp indicando tu barrio y qué problema o trabajo necesitás resolver.</p></article>
+          <article class="step"><span class="step-num">PASO 02</span><h3>Compartí una foto</h3><p>Si podés, enviá una foto del tablero o de la zona del trabajo. No manipules cables ni partes energizadas.</p></article>
+          <article class="step"><span class="step-num">PASO 03</span><h3>Coordinamos</h3><p>Te paso un valor aproximado. El presupuesto final se confirma al revisar el trabajo.</p></article>
+        </div>
+      </div>
+    </section>
+"""
+
+
+def bloque_zonas(actual=None):
+    tags = []
+    for z in ZONAS:
+        if z["nombre"] == actual:
+            tags.append('<span class="is-current">%s</span>' % z["nombre"])
+        else:
+            tags.append('<a href="/%s/">%s</a>' % (z["slug"], z["nombre"]))
+    return """
+    <section id="zonas">
+      <div class="wrap">
+        <div class="areas-box">
+          <div><span class="eyebrow eyebrow-light">Dónde trabajo</span><h2>Atención en tu zona</h2><p>Servicio a domicilio. Consultame por disponibilidad en tu barrio.</p></div>
+          <div class="area-tags">{tags}</div>
+        </div>
+      </div>
+    </section>
+""".format(tags="".join(tags))
+
+
+def bloque_opiniones():
+    cards = "".join(
+        '<figure class="review"><div class="stars" aria-label="5 estrellas">★★★★★</div><blockquote>“%s”</blockquote><figcaption>%s · Google</figcaption></figure>'
+        % (escape(t), escape(n)) for n, t in RESENAS
+    )
+    return """
+    <section class="reviews" id="opiniones">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Opiniones</span>
+          <h2>Lo que dicen mis clientes</h2>
+          <p>Calificación 5,0 en Google.</p>
+        </div>
+        <div class="reviews-grid">{cards}</div>
+        <p class="reviews-more"><a class="btn btn-outline" href="{maps}" target="_blank" rel="noopener">Ver todas las opiniones en Google ↗</a></p>
+      </div>
+    </section>
+""".format(cards=cards, maps=N["maps"])
+
+
+def bloque_urgencia(barrio=""):
+    texto = "Hola, tengo una urgencia eléctrica. Mi barrio es: " + barrio
+    return """
+    <section>
+      <div class="wrap">
+        <div class="urgent">
+          <div><h2>¿Tenés una urgencia eléctrica?</h2><p>Atiendo urgencias fuera de horario. Escribime para contarme qué sucede. <a href="/urgencias-electricas/">Qué hacer mientras tanto</a>.</p></div>
+          {btn}
+        </div>
+      </div>
+    </section>
+""".format(btn=wa_btn(texto, "Consultar urgencia ↗"))
+
+
+def bloque_contacto(barrio=""):
+    return """
+    <section class="contact" id="contacto">
+      <div class="wrap">
+        <div class="contact-card">
+          <span class="eyebrow">Hablemos</span>
+          <h2>¿Qué trabajo necesitás realizar?</h2>
+          <p>Escribime por WhatsApp con tu barrio y una breve descripción. Te respondo para coordinar y orientarte con el presupuesto.</p>
+          <p class="hours">{horario}</p>
+          <div class="hero-actions center">
+            {btn}
+            <a class="btn btn-outline" href="tel:{tel_intl}">Llamar al {tel}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+""".format(horario=N["horario_texto"], tel_intl=N["telefono_intl"], tel=N["telefono_visible"],
+           btn=wa_btn("Hola, necesito un presupuesto. Mi barrio es: " + barrio, "Enviar mensaje por WhatsApp ↗"))
+
+
+def escribir(path, html):
+    destino = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    with open(destino, "w", encoding="utf-8", newline="\n") as f:
+        f.write(html)
+
+
+# ---------------------------------------------------------------- páginas
+def pagina_inicio():
+    zonas_txt = ", ".join(z["nombre"] for z in ZONAS[:-1]) + " y " + ZONAS[-1]["nombre"]
+    html = head(
+        "Electricista a domicilio en San Miguel y Zona Norte | %s" % N["nombre"],
+        "%s: electricista a domicilio en %s. Tableros, térmicas, disyuntores, cableado e iluminación. Urgencias fuera de horario. Presupuestos por WhatsApp." % (N["nombre"], zonas_txt),
+        "/",
+    )
+    html += header(True)
+    html += """
+  <main>
+    <section class="hero" id="inicio">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Electricista a domicilio · Zona Norte</span>
+          <h1>Soluciones eléctricas <span>seguras y confiables.</span></h1>
+          <p class="lead">Instalación y reparación eléctrica para tu casa o comercio en San Miguel, Bella Vista y Zona Norte. Atención puntual, explicación clara del trabajo y presupuesto antes de empezar.</p>
+          <div class="hero-actions">
+            {btn}
+            <a class="btn btn-outline" href="tel:{tel_intl}">Llamar al {tel}</a>
+          </div>
+          <div class="trust"><span>5,0 en Google</span><span>Presupuesto claro</span><span>Atención puntual</span><span>Urgencias fuera de horario</span></div>
+        </div>
+        <div class="hero-card">
+          <img src="{logo}" alt="Logo de {nombre}: un rayo rojo y una llave dentro de círculos negros" width="300" height="300">
+          <strong>Tu instalación eléctrica, en buenas manos.</strong>
+          <p>Contame qué necesitás y coordinamos una visita.</p>
+        </div>
+      </div>
+    </section>
+""".format(btn=wa_btn("Hola, necesito un presupuesto. Mi barrio es: ", "Pedir presupuesto por WhatsApp ↗"),
+           tel_intl=N["telefono_intl"], tel=N["telefono_visible"], logo=N["logo"], nombre=N["nombre"])
+    html += bloque_servicios()
+    html += bloque_presupuesto()
+    html += bloque_zonas()
+    html += bloque_opiniones()
+    html += bloque_urgencia()
+    html += bloque_contacto()
+    html += "  </main>\n" + footer()
+    escribir("/", html)
+
+
+def pagina_zona(z):
+    path = "/%s/" % z["slug"]
+    migas = [("Inicio", "/"), ("Electricista en %s" % z["nombre"], path)]
+    html = head(
+        "Electricista en %s a domicilio | %s" % (z["nombre"], N["nombre"]),
+        "Electricista a domicilio en %s: tableros, térmicas, disyuntores, cableado, tomas e iluminación. Urgencias fuera de horario. Presupuesto por WhatsApp al %s." % (z["nombre"], N["telefono_visible"]),
+        path,
+        schema_migas(migas),
+    )
+    html += header(False)
+    html += migas_html(migas)
+    html += """
+  <main>
+    <section class="hero hero-sub">
+      <div class="wrap">
+        <span class="eyebrow">Servicio a domicilio</span>
+        <h1>Electricista en <span>{zona}</span></h1>
+        <p class="lead">{intro}</p>
+        <div class="hero-actions">
+          {btn}
+          <a class="btn btn-outline" href="tel:{tel_intl}">Llamar al {tel}</a>
+        </div>
+        <div class="trust"><span>5,0 en Google</span><span>Presupuesto antes de empezar</span><span>Urgencias fuera de horario</span></div>
+      </div>
+    </section>
+
+    <section class="prose-section">
+      <div class="wrap prose">
+        <h2>Trabajos eléctricos en {zona}</h2>
+        <p>{detalle}</p>
+        <p>También atiendo en zonas cercanas como {cerca}.</p>
+      </div>
+    </section>
+""".format(zona=z["nombre"], intro=z["intro"], detalle=z["detalle"], cerca=z["cerca"],
+           btn=wa_btn("Hola, necesito un electricista. Mi barrio es: %s" % z["nombre"], "Pedir presupuesto por WhatsApp ↗"),
+           tel_intl=N["telefono_intl"], tel=N["telefono_visible"])
+    html += bloque_servicios("Servicios en %s" % z["nombre"], "Todo lo que necesitás para la instalación eléctrica de tu casa o comercio.")
+    html += bloque_presupuesto()
+    html += bloque_opiniones()
+    html += bloque_zonas(actual=z["nombre"])
+    html += bloque_urgencia(z["nombre"])
+    html += bloque_contacto(z["nombre"])
+    html += "  </main>\n" + footer()
+    escribir(path, html)
+
+
+def pagina_servicio(s):
+    path = "/%s/" % s["slug"]
+    migas = [("Inicio", "/"), (s["corto"], path)]
+    zonas_txt = ", ".join(z["nombre"] for z in ZONAS[:-1]) + " y " + ZONAS[-1]["nombre"]
+    html = head(
+        "%s en San Miguel y Zona Norte | %s" % (s["titulo"], N["nombre"]),
+        "%s Servicio a domicilio en %s. Presupuesto por WhatsApp." % (s["resumen"], zonas_txt),
+        path,
+        schema_migas(migas),
+    )
+    html += header(False)
+    html += migas_html(migas)
+    puntos = "".join("<li>%s</li>" % escape(p) for p in s["puntos"])
+    zonas_links = ", ".join('<a href="/%s/">%s</a>' % (z["slug"], z["nombre"]) for z in ZONAS)
+    html += """
+  <main>
+    <section class="hero hero-sub">
+      <div class="wrap">
+        <span class="eyebrow">{icono} Servicio</span>
+        <h1>{h1}</h1>
+        <p class="lead">{intro}</p>
+        <div class="hero-actions">
+          {btn}
+          <a class="btn btn-outline" href="tel:{tel_intl}">Llamar al {tel}</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="prose-section">
+      <div class="wrap prose">
+        <h2>Qué incluye</h2>
+        <ul class="checklist">{puntos}</ul>
+        <h2>¿Cuándo conviene llamar?</h2>
+        <p>{senales}</p>
+        <h2>Zonas donde trabajo</h2>
+        <p>Servicio a domicilio en {zonas}.</p>
+      </div>
+    </section>
+""".format(icono=s["icono"], h1=s["h1"], intro=s["intro"], puntos=puntos, senales=s["senales"], zonas=zonas_links,
+           btn=wa_btn("Hola, necesito: %s. Mi barrio es: " % s["corto"].lower(), "Consultar por WhatsApp ↗"),
+           tel_intl=N["telefono_intl"], tel=N["telefono_visible"])
+    html += bloque_presupuesto()
+    html += bloque_opiniones()
+    html += bloque_contacto()
+    html += "  </main>\n" + footer()
+    escribir(path, html)
+
+
+def sitemap():
+    hoy = date.today().isoformat()
+    urls = ["/"] + ["/%s/" % z["slug"] for z in ZONAS] + ["/%s/" % s["slug"] for s in SERVICIOS]
+    cuerpo = "".join("  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n" % (N["dominio"], u, hoy) for u in urls)
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % cuerpo)
+    with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % N["dominio"])
+
+
+if __name__ == "__main__":
+    pagina_inicio()
+    for z in ZONAS:
+        pagina_zona(z)
+    for s in SERVICIOS:
+        pagina_servicio(s)
+    sitemap()
+    print("Listo: 1 inicio + %d zonas + %d servicios + sitemap.xml + robots.txt" % (len(ZONAS), len(SERVICIOS)))
