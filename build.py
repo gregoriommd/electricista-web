@@ -31,6 +31,13 @@ NEGOCIO = {
     ],
 }
 
+# Aviso temporal arriba de todo (vacaciones, feriados). Se oculta solo desde el día
+# siguiente a "hasta". Para quitarlo del todo: AVISO = None
+AVISO = {
+    "texto": "🏖️ Vacaciones del 18 al 29 de diciembre. Podés escribirme igual por WhatsApp y te respondo a la vuelta, desde el 30.",
+    "hasta": "2026-12-29",
+}
+
 # Orden = orden en que aparecen en la web.
 ZONAS = [
     {
@@ -221,9 +228,18 @@ def head(title, desc, path, extra_schema=""):
     )
 
 
+def aviso_html():
+    if not AVISO:
+        return ""
+    return """
+  <div class="notice" id="aviso" data-hasta="{hasta}" role="status">{texto}</div>
+  <script>(function(){{var a=document.getElementById('aviso');var h=new Date(a.dataset.hasta+'T23:59:59-03:00');if(new Date()>h)a.remove();}})();</script>""".format(
+        hasta=AVISO["hasta"], texto=escape(AVISO["texto"]))
+
+
 def header(home):
     pre = "" if home else "/"
-    return """
+    return aviso_html() + """
   <div class="topbar"><div class="wrap topbar-inner">Electricista a domicilio en San Miguel y Zona Norte · Presupuestos por WhatsApp</div></div>
   <header>
     <div class="wrap nav">

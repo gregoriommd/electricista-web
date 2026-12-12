@@ -20,6 +20,7 @@ a { color: inherit; }
 .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
 
 .topbar { background: var(--ink); color: #f0f0ee; font-size: .88rem; border-bottom: 2px solid var(--red); }
+.notice { padding: 10px 16px; background: #fff4d6; color: #5a4300; border-bottom: 1px solid #f0d27a; text-align: center; font-size: .92rem; font-weight: 650; }
 .topbar-inner { min-height: 38px; display: flex; justify-content: center; align-items: center; text-align: center; }
 
 header { background: rgba(255, 255, 255, .96); border-bottom: 1px solid var(--line); }
