@@ -34,8 +34,8 @@ NEGOCIO = {
 # Aviso temporal arriba de todo (vacaciones, feriados). Se oculta solo desde el día
 # siguiente a "hasta". Para quitarlo del todo: AVISO = None
 AVISO = {
-    "texto": "🏖️ Vacaciones del 18 al 29 de diciembre. Podés escribirme igual por WhatsApp y te respondo a la vuelta, desde el 30.",
-    "hasta": "2026-12-29",
+    "texto": "🏖️ Vacaciones del 20 al 27 de diciembre. Podés escribirme igual por WhatsApp y te respondo a la vuelta, desde el 28.",
+    "hasta": "2026-12-27",
 }
 
 # Orden = orden en que aparecen en la web.
