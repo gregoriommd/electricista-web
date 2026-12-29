@@ -91,9 +91,17 @@ ZONAS_EXTRA = [
 
 # Trabajos reales. Si la lista queda vacía, la sección no aparece en la web.
 # Guardá las fotos (horizontales, 4:3) en la carpeta trabajos/.
-# Obligatorios: titulo, foto y foto_desc. Opcionales: texto, zona, problema, solucion y precio.
+# Obligatorios: titulo, y foto con foto_desc o bien videos. Opcionales: texto, zona, problema, solucion y precio.
+# "videos" es una lista de (rótulo, ruta sin extensión): hace falta el .mp4 y un .jpg de portada con el mismo nombre.
 # "servicio" (opcional) es el slug de la página de servicio donde también se muestra.
 TRABAJOS = [
+    {
+        "titulo": "Tablero con circuitos identificados",
+        "servicio": "tableros-electricos",
+        "foto": "/trabajos/tablero-rotulado.jpg",
+        "foto_desc": "Tablero eléctrico con térmica general, disyuntor y cada circuito rotulado",
+        "texto": "Térmica general, disyuntor y circuitos separados y rotulados: aire acondicionado, horno, tomas, cocina e iluminación.",
+    },
     {
         "titulo": "Tablero con selector automático de fase",
         "servicio": "tableros-electricos",
@@ -113,6 +121,15 @@ TRABAJOS = [
         "foto": "/trabajos/capacitor-ventilador.jpg",
         "foto_desc": "Capacitor amarillo de un ventilador con marcas de quemado",
         "texto": "Cuando falla el capacitor, el ventilador no arranca o gira lento.",
+    },
+    {
+        "titulo": "Luces de una galería que no encendían",
+        "servicio": "urgencias-electricas",
+        "videos": [
+            ("Antes", "/trabajos/luces-galeria-antes"),
+            ("Después", "/trabajos/luces-galeria-despues"),
+        ],
+        "texto": "Las luces del techo no encendían. En el segundo video ya encienden y apagan desde la llave.",
     },
 ]
 
@@ -391,10 +408,17 @@ def bloque_trabajos(servicio=None):
                 partes.append("<p>%s%s</p>" % (rotulo, escape(t[campo])))
         if t.get("precio"):
             partes.append('<p class="job-price">Valor orientativo: %s</p>' % escape(t["precio"]))
-        cards.append(
-            '<article class="job"><img src="%s" alt="%s" width="1000" height="750" loading="lazy"><div class="job-body">%s</div></article>'
-            % (escape(t["foto"]), escape(t["foto_desc"]), "".join(partes))
-        )
+        if t.get("videos"):
+            clase = "job job-wide"
+            medios = '<div class="job-videos">%s</div>' % "".join(
+                '<figure><video src="%s.mp4" poster="%s.jpg" width="540" height="962" controls playsinline preload="none" aria-label="%s"></video><figcaption>%s</figcaption></figure>'
+                % (escape(v), escape(v), escape("%s: %s" % (t["titulo"], rotulo)), escape(rotulo))
+                for rotulo, v in t["videos"]
+            )
+        else:
+            clase = "job"
+            medios = '<img src="%s" alt="%s" width="1000" height="750" loading="lazy">' % (escape(t["foto"]), escape(t["foto_desc"]))
+        cards.append('<article class="%s">%s<div class="job-body">%s</div></article>' % (clase, medios, "".join(partes)))
     return """
     <section id="trabajos">
       <div class="wrap">
