@@ -89,19 +89,26 @@ ZONAS_EXTRA = [
     "San Martín", "Tres de Febrero", "Hurlingham", "Ituzaingó", "Morón",
 ]
 
-# Trabajos reales. Mientras la lista esté vacía, la sección no aparece en la web.
-# Guardá las fotos en la carpeta trabajos/. "precio" es opcional (None si no lo querés mostrar).
-# Ejemplo:
-#   {
-#       "titulo": "Cambio de tablero en una casa",
-#       "zona": "Bella Vista",
-#       "foto": "/trabajos/tablero-bella-vista.jpg",
-#       "foto_desc": "Tablero nuevo con disyuntor y térmicas rotuladas",
-#       "problema": "Qué pasaba.",
-#       "solucion": "Qué hiciste.",
-#       "precio": None,
-#   },
-TRABAJOS = []
+# Trabajos reales. Si la lista queda vacía, la sección no aparece en la web.
+# Guardá las fotos (horizontales, 4:3) en la carpeta trabajos/.
+# Obligatorios: titulo, foto y foto_desc. Opcionales: texto, zona, problema, solucion y precio.
+# "servicio" (opcional) es el slug de la página de servicio donde también se muestra.
+TRABAJOS = [
+    {
+        "titulo": "Tablero con selector automático de fase",
+        "servicio": "tableros-electricos",
+        "foto": "/trabajos/tablero-selector-de-fase.jpg",
+        "foto_desc": "Tablero eléctrico abierto con disyuntor, térmicas por circuito y selector automático de fase",
+        "texto": "Disyuntor diferencial, térmicas separadas por circuito y un selector que elige automáticamente una de las tres fases para alimentar la instalación.",
+    },
+    {
+        "titulo": "Tablero exterior con tapa",
+        "servicio": "tableros-electricos",
+        "foto": "/trabajos/tablero-exterior.jpg",
+        "foto_desc": "Caja exterior con tapa transparente, térmica tetrapolar y disyuntor diferencial",
+        "texto": "Caja para exterior con tapa transparente, térmica tetrapolar de 32 A y disyuntor diferencial de 40 A.",
+    },
+]
 
 SERVICIOS = [
     {
@@ -365,24 +372,29 @@ def bloque_zonas(actual=None):
 """.format(tags="".join(tags))
 
 
-def bloque_trabajos():
-    if not TRABAJOS:
+def bloque_trabajos(servicio=None):
+    trabajos = [t for t in TRABAJOS if servicio is None or t.get("servicio") == servicio]
+    if not trabajos:
         return ""
     cards = []
-    for t in TRABAJOS:
-        precio = '<p class="job-price">Valor orientativo: %s</p>' % escape(t["precio"]) if t.get("precio") else ""
+    for t in trabajos:
+        partes = ['<span class="job-zone">%s</span>' % escape(t["zona"])] if t.get("zona") else []
+        partes.append("<h3>%s</h3>" % escape(t["titulo"]))
+        for campo, rotulo in (("texto", ""), ("problema", "<strong>Problema:</strong> "), ("solucion", "<strong>Solución:</strong> ")):
+            if t.get(campo):
+                partes.append("<p>%s%s</p>" % (rotulo, escape(t[campo])))
+        if t.get("precio"):
+            partes.append('<p class="job-price">Valor orientativo: %s</p>' % escape(t["precio"]))
         cards.append(
-            '<article class="job"><img src="%s" alt="%s" loading="lazy"><div class="job-body"><span class="job-zone">%s</span><h3>%s</h3>'
-            '<p><strong>Problema:</strong> %s</p><p><strong>Solución:</strong> %s</p>%s</div></article>'
-            % (escape(t["foto"]), escape(t["foto_desc"]), escape(t["zona"]), escape(t["titulo"]), escape(t["problema"]), escape(t["solucion"]), precio)
+            '<article class="job"><img src="%s" alt="%s" width="1000" height="750" loading="lazy"><div class="job-body">%s</div></article>'
+            % (escape(t["foto"]), escape(t["foto_desc"]), "".join(partes))
         )
     return """
     <section id="trabajos">
       <div class="wrap">
         <div class="section-head">
           <span class="eyebrow">Trabajos realizados</span>
-          <h2>Trabajos que hice</h2>
-          <p>Casos reales: qué pasaba y cómo lo resolví.</p>
+          <h2>Algunos de mis trabajos</h2>
         </div>
         <div class="jobs">{cards}</div>
       </div>
@@ -583,6 +595,7 @@ def pagina_servicio(s):
 """.format(icono=s["icono"], h1=s["h1"], intro=s["intro"], puntos=puntos, senales=s["senales"], zonas=zonas_links,
            btn=wa_btn("Hola, necesito: %s. Mi barrio es: " % s["corto"].lower(), "Consultar por WhatsApp ↗"),
            tel_intl=N["telefono_intl"], tel=N["telefono_visible"])
+    html += bloque_trabajos(s["slug"])
     html += bloque_presupuesto()
     html += bloque_opiniones()
     html += bloque_contacto()
