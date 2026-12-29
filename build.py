@@ -96,6 +96,7 @@ ZONAS_EXTRA = [
 # "medios" es una lista de (rótulo, ruta) con fotos o videos verticales, 9:16.
 # Cada video .mp4 necesita una portada .jpg con el mismo nombre.
 # "servicio" (opcional) es el slug de la página de servicio donde también se muestra.
+# "pagina_zona" (opcional) es el slug de la página de zona donde también se muestra.
 TRABAJOS = [
     {
         "titulo": "Recableado completo de un departamento",
@@ -109,6 +110,8 @@ TRABAJOS = [
     },
     {
         "titulo": "Tablero con selector automático de fase",
+        "zona": "Bella Vista",
+        "pagina_zona": "electricista-bella-vista",
         "servicio": "tableros-electricos",
         "foto": "/trabajos/tablero-selector-de-fase.jpg",
         "foto_desc": "Tablero eléctrico abierto con disyuntor, térmicas por circuito y selector automático de fase",
@@ -116,6 +119,8 @@ TRABAJOS = [
     },
     {
         "titulo": "Tablero exterior con tapa",
+        "zona": "Bella Vista",
+        "pagina_zona": "electricista-bella-vista",
         "servicio": "tableros-electricos",
         "foto": "/trabajos/tablero-exterior.jpg",
         "foto_desc": "Caja exterior con tapa transparente, térmica tetrapolar y disyuntor diferencial",
@@ -123,12 +128,16 @@ TRABAJOS = [
     },
     {
         "titulo": "Capacitor quemado de un ventilador",
+        "zona": "La Horqueta, San Isidro",
+        "pagina_zona": "electricista-san-isidro",
         "foto": "/trabajos/capacitor-ventilador.jpg",
         "foto_desc": "Capacitor amarillo de un ventilador con marcas de quemado",
         "texto": "Cuando falla el capacitor, el ventilador no arranca o gira lento.",
     },
     {
         "titulo": "Luces de una galería que no encendían",
+        "zona": "Bella Vista",
+        "pagina_zona": "electricista-bella-vista",
         "servicio": "urgencias-electricas",
         "medios": [
             ("Antes", "/trabajos/luces-galeria-antes.mp4"),
@@ -401,10 +410,12 @@ def bloque_zonas(actual=None):
 """.format(tags="".join(tags))
 
 
-def bloque_trabajos(servicio=None):
-    trabajos = [t for t in TRABAJOS if servicio is None or t.get("servicio") == servicio]
+def bloque_trabajos(slug=None, titulo="Algunos de mis trabajos"):
+    trabajos = [t for t in TRABAJOS if slug is None or slug in (t.get("servicio"), t.get("pagina_zona"))]
     if not trabajos:
         return ""
+    if len(trabajos) == 1:
+        titulo = titulo.replace("Trabajos que hice", "Un trabajo que hice")
     cards = []
     for t in trabajos:
         partes = ['<span class="job-zone">%s</span>' % escape(t["zona"])] if t.get("zona") else []
@@ -434,12 +445,12 @@ def bloque_trabajos(servicio=None):
       <div class="wrap">
         <div class="section-head">
           <span class="eyebrow">Trabajos realizados</span>
-          <h2>Algunos de mis trabajos</h2>
+          <h2>{titulo}</h2>
         </div>
         <div class="jobs">{cards}</div>
       </div>
     </section>
-""".format(cards="".join(cards))
+""".format(titulo=escape(titulo), cards="".join(cards))
 
 
 def bloque_opiniones():
@@ -583,6 +594,7 @@ def pagina_zona(z):
 """.format(zona=z["nombre"], intro=z["intro"], detalle=z["detalle"], cerca=z["cerca"],
            btn=wa_btn("Hola, necesito un electricista. Mi barrio es: %s" % z["nombre"], "Pedir presupuesto por WhatsApp ↗"),
            tel_intl=N["telefono_intl"], tel=N["telefono_visible"])
+    html += bloque_trabajos(z["slug"], "Trabajos que hice en %s" % z["nombre"])
     html += bloque_servicios("Servicios en %s" % z["nombre"], "Todo lo que necesitás para la instalación eléctrica de tu casa o comercio.")
     html += bloque_presupuesto()
     html += bloque_opiniones()
