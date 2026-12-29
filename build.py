@@ -129,8 +129,8 @@ TRABAJOS = [
             ("Antes", "/trabajos/luces-galeria-antes"),
             ("Después", "/trabajos/luces-galeria-despues"),
         ],
-        "problema": "las luces del techo no encendían porque faltaba cablear el neutro.",
-        "solucion": "cableé el neutro y ahora encienden y apagan desde la llave.",
+        "problema": "las luces del techo no encendían. La falla no estaba en la galería: faltaba el empalme de derivación que le llevaba el neutro.",
+        "solucion": "hice el empalme del neutro hacia la galería y ahora encienden y apagan desde la llave.",
     },
 ]
 
