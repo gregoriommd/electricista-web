@@ -87,6 +87,7 @@ ZONAS = [
 ZONAS_EXTRA = [
     "José C. Paz", "Malvinas Argentinas", "Don Torcuato", "Tigre", "Pilar", "Vicente López",
     "San Martín", "Tres de Febrero", "Hurlingham", "Ituzaingó", "Morón",
+    "Recoleta (CABA)", "Palermo (CABA)", "Belgrano (CABA)", "Núñez (CABA)",
 ]
 
 # Trabajos reales. Si la lista queda vacía, la sección no aparece en la web.
@@ -519,7 +520,7 @@ def pagina_inicio():
         <div>
           <span class="eyebrow">Soluciones seguras y confiables</span>
           <h1>Electricista a domicilio en <span>San Miguel, Bella Vista y Zona Norte</span></h1>
-          <p class="lead">Instalación y reparación eléctrica para tu casa o comercio. Soy de Bella Vista y me traslado por Zona Norte y Oeste. Atención puntual, explicación clara del trabajo y presupuesto antes de empezar.</p>
+          <p class="lead">Instalación y reparación eléctrica para tu casa o comercio. Soy de Bella Vista y me traslado por Zona Norte, Zona Oeste y CABA. Atención puntual, explicación clara del trabajo y presupuesto antes de empezar.</p>
           <div class="hero-actions">
             {btn}
             <a class="btn btn-outline" href="tel:{tel_intl}">Llamar al {tel}</a>
