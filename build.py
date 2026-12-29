@@ -129,7 +129,8 @@ TRABAJOS = [
             ("Antes", "/trabajos/luces-galeria-antes"),
             ("Después", "/trabajos/luces-galeria-despues"),
         ],
-        "texto": "Las luces del techo no encendían. En el segundo video ya encienden y apagan desde la llave.",
+        "problema": "las luces del techo no encendían porque faltaba cablear el neutro.",
+        "solucion": "cableé el neutro y ahora encienden y apagan desde la llave.",
     },
 ]
 
