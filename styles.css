@@ -120,6 +120,7 @@ footer p { margin: 4px 0; }
 .job img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .job-media { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 16px 0; }
 .job-media figure { margin: 0; }
+.job-media figure:only-child { grid-column: 1 / -1; width: 100%; max-width: 260px; margin: 0 auto; }
 .job-media video, .job-media img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; background: var(--ink); }
 .job-media figcaption { margin-top: 6px; text-align: center; font-size: .85rem; font-weight: 700; }
 @media (min-width: 761px) {

@@ -109,6 +109,14 @@ TRABAJOS = [
         "texto": "Recableé todo el departamento y redimensioné el tablero: dos circuitos de tomas, uno de iluminación, uno para el aire acondicionado y otro para el horno. También reemplacé el cable que sube desde el medidor, en el segundo subsuelo, para que corresponda a la demanda.",
     },
     {
+        "titulo": "Disyuntor que saltaba después de la lluvia",
+        "zona": "Benavídez",
+        "servicio": "urgencias-electricas",
+        "medios": [("Medición de la fuga", "/trabajos/fuga-disyuntor-benavidez.mp4")],
+        "problema": "unas lámparas exteriores habían quedado con agua adentro por la lluvia. La fuga de corriente llegaba a los 30 mA y hacía saltar el disyuntor.",
+        "solucion": "medí la fuga con una pinza, circuito por circuito, y reparé la falla de las lámparas. También encontré una fuga en la bomba de agua y derivé esa parte a un bombista.",
+    },
+    {
         "titulo": "Tablero con selector automático de fase",
         "zona": "Bella Vista",
         "pagina_zona": "electricista-bella-vista",
