@@ -231,7 +231,7 @@ def schema_negocio(url):
         "telephone": N["telefono_intl"],
         "image": N["dominio"] + N["logo"],
         "logo": N["dominio"] + N["logo"],
-        "description": "Electricista a domicilio en Zona Norte del Gran Buenos Aires. Instalación y reparación de tableros, térmicas, disyuntores, cableado, tomas e iluminación. Urgencias fuera de horario.",
+        "description": "Electricista a domicilio en Zona Norte y Oeste del Gran Buenos Aires y CABA. Instalación y reparación de tableros, térmicas, disyuntores, cableado, tomas e iluminación. Urgencias fuera de horario.",
         "areaServed": [{"@type": "City", "name": z["nombre"]} for z in ZONAS] + [{"@type": "Place", "name": z} for z in ZONAS_EXTRA],
         "address": {"@type": "PostalAddress", "addressLocality": "San Miguel", "addressRegion": "Buenos Aires", "addressCountry": "AR"},
         "openingHoursSpecification": [
@@ -506,10 +506,9 @@ def escribir(path, html):
 
 # ---------------------------------------------------------------- páginas
 def pagina_inicio():
-    zonas_txt = ", ".join(z["nombre"] for z in ZONAS[:-1]) + " y " + ZONAS[-1]["nombre"]
     html = head(
-        "Electricista a domicilio en San Miguel y Zona Norte | %s" % N["nombre"],
-        "%s: electricista a domicilio en %s. Tableros, térmicas, disyuntores, cableado e iluminación. Urgencias fuera de horario. Presupuestos por WhatsApp." % (N["nombre"], zonas_txt),
+        "Electricista en San Miguel, Bella Vista y Zona Norte | %s" % N["nombre"],
+        "Electricista a domicilio en San Miguel, Bella Vista, Zona Norte y CABA. Tableros, cableado, iluminación y urgencias. Presupuesto por WhatsApp.",
         "/",
     )
     html += header(True)
@@ -597,10 +596,9 @@ def pagina_zona(z):
 def pagina_servicio(s):
     path = "/%s/" % s["slug"]
     migas = [("Inicio", "/"), (s["corto"], path)]
-    zonas_txt = ", ".join(z["nombre"] for z in ZONAS[:-1]) + " y " + ZONAS[-1]["nombre"]
     html = head(
         "%s en San Miguel y Zona Norte | %s" % (s["titulo"], N["nombre"]),
-        "%s Servicio a domicilio en %s. Presupuesto por WhatsApp." % (s["resumen"], zonas_txt),
+        "%s A domicilio en San Miguel, Bella Vista, Zona Norte y CABA. Presupuesto por WhatsApp." % s["resumen"],
         path,
         schema_migas(migas),
     )
