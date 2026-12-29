@@ -113,8 +113,8 @@ TRABAJOS = [
         "zona": "Benavídez",
         "servicio": "urgencias-electricas",
         "medios": [("Medición de la fuga", "/trabajos/fuga-disyuntor-benavidez.mp4")],
-        "problema": "unas lámparas exteriores habían quedado con agua adentro por la lluvia. La fuga de corriente llegaba a los 30 mA y hacía saltar el disyuntor.",
-        "solucion": "medí la fuga con una pinza, circuito por circuito, y reparé la falla de las lámparas. También encontré una fuga en la bomba de agua y derivé esa parte a un bombista.",
+        "problema": "se sumaban dos fugas de corriente. La bomba de agua perdía unos 10 mA y, con la lluvia, entró agua en unas lámparas exteriores. Juntas llegaban a los 30 mA y el disyuntor cortaba la luz de toda la casa.",
+        "solucion": "medí la fuga con una pinza, circuito por circuito, y reparé la falla de las lámparas. Por la bomba recomendé consultar a un perforista y ponerle un disyuntor propio, para que una fuga ahí no deje sin luz a la casa.",
     },
     {
         "titulo": "Tablero con selector automático de fase",
