@@ -33,10 +33,8 @@ NEGOCIO = {
 
 # Aviso temporal arriba de todo (vacaciones, feriados). Se oculta solo desde el día
 # siguiente a "hasta". Para quitarlo del todo: AVISO = None
-AVISO = {
-    "texto": "🏖️ Vacaciones del 20 al 27 de diciembre. Podés escribirme igual por WhatsApp y te respondo a la vuelta, desde el 28.",
-    "hasta": "2026-12-27",
-}
+# Ejemplo: AVISO = {"texto": "Vacaciones del 1 al 7 de marzo.", "hasta": "2027-03-07"}
+AVISO = None
 
 # Orden = orden en que aparecen en la web.
 ZONAS = [
@@ -83,6 +81,27 @@ ZONAS = [
         "detalle": "Trabajo con turno coordinado y cumplo los horarios de ingreso de cada barrio. Antes de ir te pido fotos para llevar los materiales correctos y resolver en una sola visita.",
     },
 ]
+
+# Zonas que también atiendo, sin página propia: se listan en la web y en los datos para Google.
+# Conviene crear una página (en ZONAS) recién cuando haya algo propio para contar de esa zona.
+ZONAS_EXTRA = [
+    "José C. Paz", "Malvinas Argentinas", "Don Torcuato", "Tigre", "Pilar", "Vicente López",
+    "San Martín", "Tres de Febrero", "Hurlingham", "Ituzaingó", "Morón",
+]
+
+# Trabajos reales. Mientras la lista esté vacía, la sección no aparece en la web.
+# Guardá las fotos en la carpeta trabajos/. "precio" es opcional (None si no lo querés mostrar).
+# Ejemplo:
+#   {
+#       "titulo": "Cambio de tablero en una casa",
+#       "zona": "Bella Vista",
+#       "foto": "/trabajos/tablero-bella-vista.jpg",
+#       "foto_desc": "Tablero nuevo con disyuntor y térmicas rotuladas",
+#       "problema": "Qué pasaba.",
+#       "solucion": "Qué hiciste.",
+#       "precio": None,
+#   },
+TRABAJOS = []
 
 SERVICIOS = [
     {
@@ -177,7 +196,7 @@ def schema_negocio(url):
         "image": N["dominio"] + N["logo"],
         "logo": N["dominio"] + N["logo"],
         "description": "Electricista a domicilio en Zona Norte del Gran Buenos Aires. Instalación y reparación de tableros, térmicas, disyuntores, cableado, tomas e iluminación. Urgencias fuera de horario.",
-        "areaServed": [{"@type": "City", "name": z["nombre"]} for z in ZONAS],
+        "areaServed": [{"@type": "City", "name": z["nombre"]} for z in ZONAS] + [{"@type": "Place", "name": z} for z in ZONAS_EXTRA],
         "address": {"@type": "PostalAddress", "addressLocality": "San Miguel", "addressRegion": "Buenos Aires", "addressCountry": "AR"},
         "openingHoursSpecification": [
             {"@type": "OpeningHoursSpecification", "dayOfWeek": d, "opens": a, "closes": c} for d, a, c in N["horarios"]
@@ -333,16 +352,42 @@ def bloque_zonas(actual=None):
             tags.append('<span class="is-current">%s</span>' % z["nombre"])
         else:
             tags.append('<a href="/%s/">%s</a>' % (z["slug"], z["nombre"]))
+    tags += ["<span>%s</span>" % escape(z) for z in ZONAS_EXTRA]
     return """
     <section id="zonas">
       <div class="wrap">
         <div class="areas-box">
-          <div><span class="eyebrow eyebrow-light">Dónde trabajo</span><h2>Atención en tu zona</h2><p>Servicio a domicilio. Consultame por disponibilidad en tu barrio.</p></div>
+          <div><span class="eyebrow eyebrow-light">Dónde trabajo</span><h2>Atención en tu zona</h2><p>Servicio a domicilio. ¿Tu barrio no está en la lista? Consultame igual.</p></div>
           <div class="area-tags">{tags}</div>
         </div>
       </div>
     </section>
 """.format(tags="".join(tags))
+
+
+def bloque_trabajos():
+    if not TRABAJOS:
+        return ""
+    cards = []
+    for t in TRABAJOS:
+        precio = '<p class="job-price">Valor orientativo: %s</p>' % escape(t["precio"]) if t.get("precio") else ""
+        cards.append(
+            '<article class="job"><img src="%s" alt="%s" loading="lazy"><div class="job-body"><span class="job-zone">%s</span><h3>%s</h3>'
+            '<p><strong>Problema:</strong> %s</p><p><strong>Solución:</strong> %s</p>%s</div></article>'
+            % (escape(t["foto"]), escape(t["foto_desc"]), escape(t["zona"]), escape(t["titulo"]), escape(t["problema"]), escape(t["solucion"]), precio)
+        )
+    return """
+    <section id="trabajos">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Trabajos realizados</span>
+          <h2>Trabajos que hice</h2>
+          <p>Casos reales: qué pasaba y cómo lo resolví.</p>
+        </div>
+        <div class="jobs">{cards}</div>
+      </div>
+    </section>
+""".format(cards="".join(cards))
 
 
 def bloque_opiniones():
@@ -421,9 +466,9 @@ def pagina_inicio():
     <section class="hero" id="inicio">
       <div class="wrap hero-grid">
         <div>
-          <span class="eyebrow">Electricista a domicilio · Zona Norte</span>
-          <h1>Soluciones eléctricas <span>seguras y confiables.</span></h1>
-          <p class="lead">Instalación y reparación eléctrica para tu casa o comercio en San Miguel, Bella Vista y Zona Norte. Atención puntual, explicación clara del trabajo y presupuesto antes de empezar.</p>
+          <span class="eyebrow">Soluciones seguras y confiables</span>
+          <h1>Electricista a domicilio en <span>San Miguel, Bella Vista y Zona Norte</span></h1>
+          <p class="lead">Instalación y reparación eléctrica para tu casa o comercio. Soy de Bella Vista y me traslado por Zona Norte y Oeste. Atención puntual, explicación clara del trabajo y presupuesto antes de empezar.</p>
           <div class="hero-actions">
             {btn}
             <a class="btn btn-outline" href="tel:{tel_intl}">Llamar al {tel}</a>
@@ -441,6 +486,7 @@ def pagina_inicio():
 """.format(btn=wa_btn("Hola, necesito un presupuesto. Mi barrio es: ", "Pedir presupuesto por WhatsApp ↗"),
            tel_intl=N["telefono_intl"], tel=N["telefono_visible"], logo=N["logo"], nombre=N["nombre"])
     html += bloque_servicios()
+    html += bloque_trabajos()
     html += bloque_presupuesto()
     html += bloque_zonas()
     html += bloque_opiniones()
