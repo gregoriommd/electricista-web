@@ -102,7 +102,7 @@ TRABAJOS = [
         "servicio": "tableros-electricos",
         "medios": [
             ("Tablero nuevo", "/trabajos/tablero-recoleta.jpg"),
-            ("Fin de obra", "/trabajos/recableado-recoleta.mp4"),
+            ("Prueba de luces", "/trabajos/recableado-recoleta.mp4"),
         ],
         "texto": "Recableé todo el departamento y redimensioné el tablero: dos circuitos de tomas, uno de iluminación, uno para el aire acondicionado y otro para el horno. También reemplacé el cable que sube desde el medidor, en el segundo subsuelo, para que corresponda a la demanda.",
     },
