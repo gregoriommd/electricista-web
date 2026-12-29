@@ -118,11 +118,14 @@ footer p { margin: 4px 0; }
 .jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 20px; }
 .job { overflow: hidden; background: white; border: 1px solid var(--line); border-radius: var(--radius); }
 .job img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
-.job-videos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 520px; margin: 0 auto; padding: 16px 16px 0; }
-.job-videos figure { margin: 0; }
-.job-videos video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; background: var(--ink); }
-.job-videos figcaption { margin-top: 6px; text-align: center; font-size: .85rem; font-weight: 700; }
-@media (min-width: 761px) { .job-wide { grid-column: span 2; } }
+.job-media { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 16px 0; }
+.job-media figure { margin: 0; }
+.job-media video, .job-media img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; background: var(--ink); }
+.job-media figcaption { margin-top: 6px; text-align: center; font-size: .85rem; font-weight: 700; }
+@media (min-width: 761px) {
+  .job-wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 480px) 1fr; align-items: center; }
+  .job-wide .job-media { padding-bottom: 16px; }
+}
 .job-body { padding: 22px; }
 .job-zone { color: var(--red); font-size: .8rem; font-weight: 800; }
 .job h3 { margin: 6px 0 10px; }

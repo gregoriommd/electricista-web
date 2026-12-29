@@ -91,16 +91,20 @@ ZONAS_EXTRA = [
 
 # Trabajos reales. Si la lista queda vacía, la sección no aparece en la web.
 # Guardá las fotos (horizontales, 4:3) en la carpeta trabajos/.
-# Obligatorios: titulo, y foto con foto_desc o bien videos. Opcionales: texto, zona, problema, solucion y precio.
-# "videos" es una lista de (rótulo, ruta sin extensión): hace falta el .mp4 y un .jpg de portada con el mismo nombre.
+# Obligatorios: titulo, y foto con foto_desc o bien medios. Opcionales: texto, zona, problema, solucion y precio.
+# "medios" es una lista de (rótulo, ruta) con fotos o videos verticales, 9:16.
+# Cada video .mp4 necesita una portada .jpg con el mismo nombre.
 # "servicio" (opcional) es el slug de la página de servicio donde también se muestra.
 TRABAJOS = [
     {
-        "titulo": "Tablero con circuitos identificados",
+        "titulo": "Recableado completo de un departamento",
+        "zona": "Recoleta, CABA",
         "servicio": "tableros-electricos",
-        "foto": "/trabajos/tablero-rotulado.jpg",
-        "foto_desc": "Tablero eléctrico con térmica general, disyuntor y cada circuito rotulado",
-        "texto": "Térmica general, disyuntor y circuitos separados y rotulados: aire acondicionado, horno, tomas, cocina e iluminación.",
+        "medios": [
+            ("Tablero nuevo", "/trabajos/tablero-recoleta.jpg"),
+            ("Fin de obra", "/trabajos/recableado-recoleta.mp4"),
+        ],
+        "texto": "Recableé todo el departamento y redimensioné el tablero: dos circuitos de tomas, uno de iluminación, uno para el aire acondicionado y otro para el horno. También reemplacé el cable que sube desde el medidor, en el segundo subsuelo, para que corresponda a la demanda.",
     },
     {
         "titulo": "Tablero con selector automático de fase",
@@ -125,9 +129,9 @@ TRABAJOS = [
     {
         "titulo": "Luces de una galería que no encendían",
         "servicio": "urgencias-electricas",
-        "videos": [
-            ("Antes", "/trabajos/luces-galeria-antes"),
-            ("Después", "/trabajos/luces-galeria-despues"),
+        "medios": [
+            ("Antes", "/trabajos/luces-galeria-antes.mp4"),
+            ("Después", "/trabajos/luces-galeria-despues.mp4"),
         ],
         "problema": "las luces del techo no encendían. La falla no estaba en la galería: faltaba el empalme de derivación que le llevaba el neutro.",
         "solucion": "hice el empalme del neutro hacia la galería y ahora encienden y apagan desde la llave.",
@@ -409,13 +413,17 @@ def bloque_trabajos(servicio=None):
                 partes.append("<p>%s%s</p>" % (rotulo, escape(t[campo])))
         if t.get("precio"):
             partes.append('<p class="job-price">Valor orientativo: %s</p>' % escape(t["precio"]))
-        if t.get("videos"):
+        if t.get("medios"):
             clase = "job job-wide"
-            medios = '<div class="job-videos">%s</div>' % "".join(
-                '<figure><video src="%s.mp4" poster="%s.jpg" width="540" height="962" controls playsinline preload="none" aria-label="%s"></video><figcaption>%s</figcaption></figure>'
-                % (escape(v), escape(v), escape("%s: %s" % (t["titulo"], rotulo)), escape(rotulo))
-                for rotulo, v in t["videos"]
-            )
+            figuras = []
+            for rotulo, ruta in t["medios"]:
+                desc = escape("%s: %s" % (t["titulo"], rotulo))
+                if ruta.endswith(".mp4"):
+                    medio = '<video src="%s" poster="%s.jpg" width="540" height="960" controls playsinline preload="none" aria-label="%s"></video>' % (escape(ruta), escape(ruta[:-4]), desc)
+                else:
+                    medio = '<img src="%s" alt="%s" width="540" height="960" loading="lazy">' % (escape(ruta), desc)
+                figuras.append("<figure>%s<figcaption>%s</figcaption></figure>" % (medio, escape(rotulo)))
+            medios = '<div class="job-media">%s</div>' % "".join(figuras)
         else:
             clase = "job"
             medios = '<img src="%s" alt="%s" width="1000" height="750" loading="lazy">' % (escape(t["foto"]), escape(t["foto_desc"]))
