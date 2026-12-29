@@ -85,8 +85,8 @@ ZONAS = [
 # Zonas que también atiendo, sin página propia: se listan en la web y en los datos para Google.
 # Conviene crear una página (en ZONAS) recién cuando haya algo propio para contar de esa zona.
 ZONAS_EXTRA = [
-    "Malvinas Argentinas", "Don Torcuato", "Tigre", "Pilar", "Vicente López",
-    "San Martín", "Tres de Febrero", "Hurlingham", "Ituzaingó", "Morón",
+    "Malvinas Argentinas", "Don Torcuato", "Tigre", "Benavídez", "Pilar",
+    "Vicente López", "Hurlingham", "Ituzaingó",
     "Recoleta (CABA)", "Palermo (CABA)", "Belgrano (CABA)", "Núñez (CABA)",
 ]
 
