@@ -108,6 +108,12 @@ TRABAJOS = [
         "foto_desc": "Caja exterior con tapa transparente, térmica tetrapolar y disyuntor diferencial",
         "texto": "Caja para exterior con tapa transparente, térmica tetrapolar de 32 A y disyuntor diferencial de 40 A.",
     },
+    {
+        "titulo": "Capacitor quemado de un ventilador",
+        "foto": "/trabajos/capacitor-ventilador.jpg",
+        "foto_desc": "Capacitor amarillo de un ventilador con marcas de quemado",
+        "texto": "Cuando falla el capacitor, el ventilador no arranca o gira lento.",
+    },
 ]
 
 SERVICIOS = [
