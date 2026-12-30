@@ -36,6 +36,23 @@ NEGOCIO = {
 # Ejemplo: AVISO = {"texto": "Vacaciones del 1 al 7 de marzo.", "hasta": "2027-03-07"}
 AVISO = None
 
+# Sección "Quién soy" del inicio. Para sumar tu foto (vertical, 4:5): guardala en el repo
+# y poné la ruta en "foto", por ejemplo "/gregorio-montoya.jpg". Sin foto se muestra solo el texto.
+QUIEN_SOY = {
+    "nombre": "Gregorio Montoya",
+    "foto": None,
+    "parrafos": [
+        "Soy electricista y vivo en Bella Vista. Empecé en la construcción hace 3 años. Como faltaban electricistas, empecé a hacer ese trabajo, y hace 2 años que me dedico a la electricidad.",
+        "Lo que más me gusta es armar tableros y hacer obras, porque ahí aplico todo lo que aprendí. Soy prolijo con el trabajo y con el lugar donde trabajo, y me guío por la reglamentación de la AEA (Asociación Electrotécnica Argentina).",
+        "Trabajo solo: quien te responde es quien va a tu casa.",
+    ],
+    "datos": [
+        ("Formación", "Electricista domiciliario, Academia Santo Domingo (Córdoba). Hoy me sigo formando como técnico en automatismos y control en la UNGS."),
+        ("Garantía", "6 meses en los trabajos hechos según la reglamentación."),
+        ("Medios de pago", "Efectivo o transferencia."),
+    ],
+}
+
 # Orden = orden en que aparecen en la web.
 ZONAS = [
     {
@@ -254,6 +271,7 @@ def schema_negocio(url):
         "name": N["nombre"],
         "url": N["dominio"] + "/",
         "telephone": N["telefono_intl"],
+        "founder": {"@type": "Person", "name": QUIEN_SOY["nombre"]},
         "image": N["dominio"] + N["logo"],
         "logo": N["dominio"] + N["logo"],
         "description": "Electricista a domicilio en Zona Norte y Oeste del Gran Buenos Aires y CABA. Instalación y reparación de tableros, térmicas, disyuntores, cableado, tomas e iluminación. Urgencias fuera de horario.",
@@ -531,6 +549,26 @@ def escribir(path, html):
         f.write(html)
 
 
+def bloque_quien_soy():
+    q = QUIEN_SOY
+    foto = '<img src="%s" alt="%s, electricista" width="800" height="1000" loading="lazy">' % (escape(q["foto"]), escape(q["nombre"])) if q["foto"] else ""
+    return """
+    <section class="about" id="quien-soy">
+      <div class="wrap about-grid{clase}">
+        {foto}
+        <div>
+          <span class="eyebrow">Quién soy</span>
+          <h2>{nombre}</h2>
+          {parrafos}
+          <dl>{datos}</dl>
+        </div>
+      </div>
+    </section>
+""".format(clase=" about-photo" if foto else "", foto=foto, nombre=escape(q["nombre"]),
+           parrafos="".join("<p>%s</p>" % escape(p) for p in q["parrafos"]),
+           datos="".join("<div><dt>%s</dt><dd>%s</dd></div>" % (escape(a), escape(b)) for a, b in q["datos"]))
+
+
 # ---------------------------------------------------------------- páginas
 def pagina_inicio():
     html = head(
@@ -565,6 +603,7 @@ def pagina_inicio():
            tel_intl=N["telefono_intl"], tel=N["telefono_visible"], logo=N["logo"], nombre=N["nombre"])
     html += bloque_servicios()
     html += bloque_trabajos()
+    html += bloque_quien_soy()
     html += bloque_presupuesto()
     html += bloque_zonas()
     html += bloque_opiniones()
