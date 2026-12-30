@@ -47,7 +47,7 @@ QUIEN_SOY = {
         "Trabajo solo: quien te responde es quien va a tu casa.",
     ],
     "datos": [
-        ("Formación", "Electricista domiciliario, Academia Santo Domingo (Córdoba). Hoy me sigo formando como técnico en automatismos y control en la UNGS."),
+        ("Formación", "Electricista domiciliario, Academia Santo Domingo (Córdoba). Hoy me sigo formando como técnico en automatismos y control en la Universidad Nacional de General Sarmiento."),
         ("Garantía", "6 meses en los trabajos hechos según la reglamentación."),
         ("Medios de pago", "Efectivo o transferencia."),
     ],
