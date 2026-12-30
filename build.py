@@ -42,7 +42,7 @@ QUIEN_SOY = {
     "nombre": "Gregorio Montoya",
     "foto": None,
     "parrafos": [
-        "Soy electricista y vivo en Bella Vista. Empecé en la construcción hace 3 años. Como faltaban electricistas, empecé a hacer ese trabajo, y hace 2 años que me dedico a la electricidad.",
+        "Soy electricista y vivo en Bella Vista. Empecé en la construcción en 2023. Como faltaban electricistas, empecé a hacer ese trabajo, y desde 2024 me dedico a la electricidad.",
         "Lo que más me gusta es armar tableros y hacer obras, porque ahí aplico todo lo que aprendí. Soy prolijo con el trabajo y con el lugar donde trabajo, y me guío por la reglamentación de la AEA (Asociación Electrotécnica Argentina).",
         "Trabajo solo: quien te responde es quien va a tu casa.",
     ],
