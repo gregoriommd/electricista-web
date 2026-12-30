@@ -154,6 +154,14 @@ TRABAJOS = [
         "problema": "las luces del techo no encendían. La falla no estaba en la galería: faltaba el empalme de derivación que le llevaba el neutro.",
         "solucion": "hice el empalme del neutro hacia la galería y ahora encienden y apagan desde la llave.",
     },
+    {
+        "titulo": "Falla de aislación en una bomba de agua",
+        "zona": "Bella Vista",
+        "pagina_zona": "electricista-bella-vista",
+        "servicio": "revision-electrica",
+        "medios": [("Medición de aislación", "/trabajos/aislacion-bomba.mp4")],
+        "texto": "Medí la aislación del cableado de la bomba con un megóhmetro: dio 0,11 MΩ, un valor muy bajo que confirma una falla. Podía estar en la bomba o en el cable que baja hasta ella, así que recomendé consultar a un perforista para revisar las dos partes.",
+    },
 ]
 
 SERVICIOS = [
